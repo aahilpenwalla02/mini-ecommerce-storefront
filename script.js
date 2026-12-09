@@ -111,8 +111,26 @@ const cart = {
    *   - Don't forget to call `this.render()`.
    */
   decreaseItem(id) {
-    // TODO: your code here
-  },
+    const item = this.items.find(function(item) {
+        return item.id === id;
+    });
+
+    if (!item) {
+        console.warn("Item not found in the cart.");
+        return;
+    }
+
+    item.quantity -= 1;
+
+    // Remove the row when its last unit is taken out.
+    if (item.quantity <= 0) {
+        this.items = this.items.filter(function(item) {
+            return item.id !== id;
+        });
+    }
+
+    this.render();
+},
 
   /**
    * TODO 3: Remove a cart item completely, regardless of its quantity.
@@ -121,8 +139,13 @@ const cart = {
    * without the matching id, plus a call to `this.render()`.
    */
   removeItem(id) {
-    // TODO: your code here
-  },
+    // Keep every item except the one being removed.
+    this.items = this.items.filter(function(item) {
+        return item.id !== id;
+    });
+
+    this.render();
+},
 
   /**
    * TODO 4: Calculate the cart's grand total across every item.
