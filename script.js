@@ -28,10 +28,10 @@ Mini Store — STARTER FILES
    top of the real data, using product ids you can see by opening
    https://dummyjson.com/products yourself in a browser tab. */
 const demoOverrides = {
-  1: { onSale: true, salePrice: 89.99 },
-  4: { inStock: false },
-  7: { onSale: true, salePrice: 15.99 },
-  14: { inStock: false },
+    1: { onSale: true, salePrice: 6.99 },
+    4: { inStock: false },
+    7: { onSale: true, salePrice: 99.99 },
+    14: { inStock: false }
 };
 
 let products = [];           // the fetched + merged catalog lives here once loaded
@@ -249,44 +249,70 @@ function getVisibleProducts() {
    RENDERING PRODUCTS — already working, read this to understand it
    ========================================================================= */
 function renderProducts(list) {
-  productGrid.innerHTML = "";
+    productGrid.innerHTML = "";
 
-  if (list.length === 0) {
-    productGrid.innerHTML = "<p>No products match this filter.</p>";
-    return;
-  }
-
-  list.forEach((product) => {
-    const card = document.createElement("article");
-    card.className = "product-card";
-
-    let badgeHtml = "";
-    if (product.onSale) {
-      badgeHtml = `<span class="badge badge-sale">Sale</span>`;
-    } else if (!product.inStock) {
-      badgeHtml = `<span class="badge badge-stock">Out of Stock</span>`;
+    if (list.length === 0) {
+        productGrid.innerHTML = "<p>No products match this filter.</p>";
+        return;
     }
 
-    const priceHtml = product.onSale
-      ? `<span class="price-original">$${product.price.toFixed(2)}</span>` +
-        `<span class="price-sale">$${product.salePrice.toFixed(2)}</span>`
-      : `<span class="price">$${product.price.toFixed(2)}</span>`;
+    list.forEach(function(product) {
+        const card = document.createElement("article");
+        card.className = "product-card";
 
-    // The button below already has data-id="..." and is already wired up
-    // (scroll down to "Event wiring") to call cart.addItem() for you —
-    // your job is making addItem() itself actually do something.
-    card.innerHTML = `
-      ${badgeHtml}
-      <h3 class="product-name">${escapeHtml(product.name)}</h3>
-      <p class="product-category">${escapeHtml(product.category)}</p>
-      <p class="product-price">${priceHtml}</p>
-      <button class="add-to-cart-btn" data-id="${product.id}" ${product.inStock ? "" : "disabled"}>
-        ${product.inStock ? "Add to Cart" : "Out of Stock"}
-      </button>
-    `;
+        let badgeHtml = "";
 
-    productGrid.appendChild(card);
-  });
+        if (!product.inStock) {
+            badgeHtml =
+                '<span class="badge badge-stock">Out of Stock</span>';
+        } else if (product.onSale) {
+            badgeHtml =
+                '<span class="badge badge-sale">Sale</span>';
+        }
+
+        let priceHtml = "";
+
+        if (product.onSale) {
+            priceHtml = `
+                <span class="price-original">
+                    $${product.price.toFixed(2)}
+                </span>
+                <span class="price-sale">
+                    $${product.salePrice.toFixed(2)}
+                </span>
+            `;
+        } else {
+            priceHtml = `$${product.price.toFixed(2)}`;
+        }
+
+        const stockText = product.inStock ? "In Stock" : "Out of Stock";
+
+        card.innerHTML = `
+            ${badgeHtml}
+
+            <h3 class="product-name">
+                ${escapeHtml(product.name)}
+            </h3>
+
+            <p class="product-category">
+                ${escapeHtml(product.category)}
+            </p>
+
+            <p class="product-price">${priceHtml}</p>
+
+            <p class="product-stock">${stockText}</p>
+
+            <button
+                type="button"
+                class="add-to-cart-btn"
+                data-id="${product.id}"
+                ${product.inStock ? "" : "disabled"}>
+                ${product.inStock ? "Add to Cart" : "Out of Stock"}
+            </button>
+        `;
+
+        productGrid.appendChild(card);
+    });
 }
 
 /* =========================================================================
