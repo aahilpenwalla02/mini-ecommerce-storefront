@@ -73,8 +73,28 @@ const cart = {
    * of this exact find-or-push pattern, applied to a different scenario.
    */
   addItem(product) {
-    // TODO: your code here
-  },
+    // Do not add unavailable products.
+    if (!product || !product.inStock) {
+        return;
+    }
+
+    const existingItem = this.items.find(function(item) {
+        return item.id === product.id;
+    });
+
+    if (existingItem) {
+        existingItem.quantity += 1;
+    } else {
+        this.items.push({
+            id: product.id,
+            name: product.name,
+            price: effectivePrice(product),
+            quantity: 1
+        });
+    }
+
+    this.render();
+},
 
   /**
    * TODO 2: Decrease a cart item's quantity by 1.
@@ -114,9 +134,13 @@ const cart = {
    * for "combine every item in an array into one single number."
    */
   getTotal() {
-    // TODO: replace this line
-    return 0;
-  },
+    // Calculate in cents to avoid small decimal rounding errors.
+    const totalCents = this.items.reduce(function(total, item) {
+        return total + Math.round(item.price * 100) * item.quantity;
+    }, 0);
+
+    return totalCents / 100;
+},
 
   /**
    * TODO 5: Calculate the total NUMBER of items in the cart.
@@ -128,9 +152,10 @@ const cart = {
    * instead of price times quantity.
    */
   getItemCount() {
-    // TODO: replace this line
-    return 0;
-  },
+    return this.items.reduce(function(count, item) {
+        return count + item.quantity;
+    }, 0);
+},
 
   // Provided for you — this turns your `items` array into the actual HTML
   // in the cart panel. You shouldn't need to change this function; call it
